@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FPKGi JSON Generator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&display=swap');
+
+  :root {
+    --bg: #08080f;
+    --panel: #0e0e1a;
+    --border: #1a1a2e;
+    --border2: #22223a;
+    --accent: #00c8ff;
+    --text: #bbc8e8;
+    --muted: #44465a;
+    --muted2: #666880;
+    --input-bg: #0a0a16;
+    --danger: #ff3355;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+    padding: 18px 16px 40px;
+    background-image: radial-gradient(ellipse 80% 50% at 10% 0%, rgba(0,80,200,0.07) 0%, transparent 70%);
+  }
+
+  .header { margin-bottom: 20px; }
+  h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #fff;
+    text-shadow: 0 0 24px rgba(0,200,255,0.35);
+    line-height: 1;
+  }
+  .sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.67rem;
+    color: var(--muted2);
+    letter-spacing: 3px;
+    margin-top: 5px;
+  }
+
+  .tab-scroll {
+    overflow-x: auto;
+    margin-bottom: 18px;
+    padding-bottom: 1px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs {
+    display: flex;
+    gap: 2px;
+    min-width: max-content;
+    border-bottom: 1px solid var(--border2);
+  }
+  .tab {
+    padding: 8px 13px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    background: transparent;
+    border: 1px solid transparent;
+    border-bottom: none;
+    color: var(--muted2);
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    top: 1px;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    color: var(--accent);
+    border-color: var(--border2);
+    border-bottom-color: var(--panel);
+    background: var(--panel);
+  }
+  .tab .badge {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 5px;
+    border-radius: 8px;
+    font-size: 0.62rem;
+    background: rgba(255,255,255,0.05);
+    color: var(--muted);
+    vertical-align: middle;
+  }
+  .tab.active .badge { background: rgba(0,200,255,0.15); color: var(--accent); }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border2);
+    border-radius: 3px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .panel-hd {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.63rem;
+    letter-spacing: 2px;
+    color: var(--muted2);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid .full { grid-column: 1 / -1; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 1px;
+    color: var(--muted2);
+    text-transform: uppercase;
+  }
+  label .req { color: var(--accent); }
+  input, select {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    padding: 8px 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.15s;
+    appearance: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  input::placeholder { color: var(--muted); font-size: 0.7rem; }
+  select option { background: #111; }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btn {
+    padding: 9px 18px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border-radius: 2px;
+    border: 1px solid;
+    cursor: pointer;
+    background: transparent;
+    transition: all 0.15s;
+  }
+  .btn-add { border-color: var(--accent); color: var(--accent); }
+  .btn-add:hover { background: rgba(0,200,255,0.08); }
+  .btn-sm { border-color: var(--border2); color: var(--muted2); font-size: 0.75rem; padding: 7px 12px; }
+  .btn-sm:hover { border-color: var(--muted2); color: var(--text); }
+  .btn-danger { border-color: transparent; color: var(--muted2); font-size: 0.75rem; padding: 7px 12px; }
+  .btn-danger:hover { border-color: var(--danger); color: var(--danger); background: rgba(255,51,85,0.06); }
+  .btn-dl {
+    border-color: var(--accent);
+    color: var(--accent);
+    font-size: 0.9rem;
+    padding: 10px 22px;
+  }
+  .btn-dl:hover { background: rgba(0,200,255,0.1); box-shadow: 0 0 18px rgba(0,200,255,0.15); }
+
+  .err-msg {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.66rem;
+    color: var(--danger);
+    margin-top: 8px;
+    display: none;
+  }
+  .err-msg.show { display: block; }
+
+  .entry-list { display: flex; flex-direction: column; gap: 6px; }
+  .empty {
+    text-align: center;
+    padding: 28px 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .entry {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+  }
+  .entry-n {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--muted);
+    min-width: 20px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .entry-body { flex: 1; min-width: 0; }
+  .entry-name {
+    font-weight: 700;
+    font-size: 0.88rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .entry-url {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+  .tags { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+  .tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.56rem;
+    padding: 1px 6px;
+    border: 1px solid var(--border2);
+    border-radius: 2px;
+    color: var(--muted2);
+    letter-spacing: 1px;
+  }
+  .tag-v { border-color: rgba(0,200,255,0.2); color: rgba(0,200,255,0.55); }
+  .btn-x {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 3px 7px;
+    border-radius: 2px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+    transition: all 0.12s;
+  }
+  .btn-x:hover { color: var(--danger); border-color: rgba(255,51,85,0.4); background: rgba(255,51,85,0.06); }
+
+  hr.div { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+  .preview {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.67rem;
+    color: #6a7a9a;
+    white-space: pre;
+    overflow: auto;
+    max-height: 180px;
+    line-height: 1.65;
+  }
+  .jk { color: #4488ff; }
+  .js { color: #55cc88; }
+  .jn { color: #ffcc55; }
+  .jnull { color: #333355; }
+
+  .bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .count { font-family: 'Share Tech Mono', monospace; font-size: 0.67rem; color: var(--muted2); }
+
+  .notice {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.63rem;
+    color: var(--muted2);
+    border: 1px solid var(--border2);
+    border-left: 3px solid rgba(0,200,255,0.35);
+    padding: 9px 12px;
+    border-radius: 2px;
+    margin-bottom: 12px;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: 1fr; }
+    .grid .full { grid-column: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>FPKGi JSON</h1>
+  <p class="sub">// content file generator · PS4 / PS5</p>
+</div>
+
+<div class="notice">
+  ⚑ &nbsp;<b>size</b> = bytes, integer, required &nbsp;·&nbsp;
+  <b>release</b> = MM-DD-YYYY &nbsp;·&nbsp;
+  <b>region</b>: USA / JAP / EUR / ASIA / null &nbsp;·&nbsp;
+  url must be a direct .pkg link
+</div>
+
+<div class="tab-scroll">
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<div class="panel">
+  <div class="panel-hd">// Add Entry</div>
+  <div class="grid">
+    <div class="field full">
+      <label>PKG Direct URL <span class="req">*</span></label>
+      <input id="f-url" type="url" placeholder="https://example.com/content.pkg">
+    </div>
+    <div class="field full">
+      <label>Name <span class="req">*</span></label>
+      <input id="f-name" type="text" placeholder="Content Title">
+    </div>
+    <div class="field full">
+      <label>Size (bytes) <span class="req">*</span></label>
+      <input id="f-size" type="number" placeholder="e.g. 1073741824" min="1">
+    </div>
+    <div class="field">
+      <label>Region</label>
+      <select id="f-region">
+        <option value="null">null</option>
+        <option value="USA">USA</option>
+        <option value="EUR">EUR</option>
+        <option value="JAP">JAP</option>
+        <option value="ASIA">ASIA</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Version</label>
+      <input id="f-ver" type="text" placeholder="1.00">
+    </div>
+    <div class="field">
+      <label>Release (MM-DD-YYYY)</label>
+      <input id="f-rel" type="text" placeholder="11-15-2014">
+    </div>
+    <div class="field">
+      <label>Min Firmware</label>
+      <input id="f-fw" type="text" placeholder="9.00">
+    </div>
+    <div class="field">
+      <label>Cover URL</label>
+      <input id="f-cover" type="url" placeholder="https://example.com/cover.png">
+    </div>
+  </div>
+  <p class="err-msg" id="err">⚠ PKG URL, Name, and Size are required.</p>
+  <div class="btn-row">
+    <button class="btn btn-add" onclick="addEntry()">+ Add Entry</button>
+    <button class="btn btn-sm" onclick="clearForm()">Clear</button>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-hd" id="list-hd">// GAMES.json Entries</div>
+  <div class="entry-list" id="entry-list"></div>
+  <hr class="div">
+  <div class="panel-hd">// JSON Preview</div>
+  <div class="preview" id="preview"></div>
+  <div class="bottom-row">
+    <span class="count" id="count">0 entries</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-danger" onclick="clearAll()">✕ Clear All</button>
+      <button class="btn btn-dl" id="dl-btn" onclick="downloadJSON()">↓ Download GAMES.json</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATS = [
+  { key:'games',     file:'GAMES.json' },
+  { key:'updates',   file:'UPDATES.json' },
+  { key:'DLC',       file:'DLC.json' },
+  { key:'apps',      file:'APPS.json' },
+  { key:'demos',     file:'DEMOS.json' },
+  { key:'homebrew',  file:'HOMEBREW.json' },
+  { key:'emulators', file:'EMULATORS.json' },
+  { key:'themes',    file:'THEMES.json' },
+  { key:'PS1',       file:'PS1.json' },
+  { key:'PS2',       file:'PS2.json' },
+  { key:'PSP',       file:'PSP.json' },
+];
+
+const db = {};
+CATS.forEach(c => db[c.key] = []);
+let cur = 'games';
+
+// Build tabs
+const tabsEl = document.getElementById('tabs');
+CATS.forEach(c => {
+  const btn = document.createElement('button');
+  btn.className = 'tab' + (c.key === 'games' ? ' active' : '');
+  btn.id = 'tab-' + c.key;
+  btn.onclick = () => switchTab(c.key);
+  btn.innerHTML = c.key.toUpperCase() + ' <span class="badge" id="b-' + c.key + '">0</span>';
+  tabsEl.appendChild(btn);
+});
+
+function switchTab(key) {
+  cur = key;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + key).classList.add('active');
+  const cat = CATS.find(c => c.key === key);
+  document.getElementById('list-hd').textContent = '// ' + cat.file + ' Entries';
+  document.getElementById('dl-btn').textContent = '↓ Download ' + cat.file;
+  render();
+}
+
+function g(id) { return document.getElementById(id).value.trim(); }
+
+function addEntry() {
+  const url = g('f-url'), name = g('f-name'), sizeRaw = g('f-size');
+  const errEl = document.getElementById('err');
+  if (!url || !name || !sizeRaw) { errEl.classList.add('show'); return; }
+  errEl.classList.remove('show');
+  const region = document.getElementById('f-region').value;
+  db[cur].push({
+    url, name,
+    region: region === 'null' ? null : region,
+    version: g('f-ver') || null,
+    release: g('f-rel') || null,
+    size: parseInt(sizeRaw, 10),  // number, no quotes
+    min_fw: g('f-fw') || null,
+    cover_url: g('f-cover') || null,
+  });
+  clearForm();
+  render();
+  updateBadges();
+}
+
+function removeEntry(i) { db[cur].splice(i, 1); render(); updateBadges(); }
+
+function clearForm() {
+  ['f-url','f-name','f-size','f-ver','f-rel','f-fw','f-cover'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-region').value = 'null';
+  document.getElementById('err').classList.remove('show');
+}
+
+function clearAll() {
+  if (!db[cur].length) return;
+  if (!confirm('Clear all ' + cur.toUpperCase() + ' entries?')) return;
+  db[cur] = []; render(); updateBadges();
+}
+
+function updateBadges() {
+  CATS.forEach(c => { document.getElementById('b-' + c.key).textContent = db[c.key].length; });
+}
+
+function buildJSON() {
+  const out = {};
+  db[cur].forEach(e => {
+    out[e.url] = {
+      region: e.region,
+      name: e.name,
+      version: e.version,
+      release: e.release,
+      size: e.size,
+      min_fw: e.min_fw,
+      cover_url: e.cover_url,
+    };
+  });
+  return { DATA: out };
+}
+
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function highlight(raw) {
+  return raw
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/("(?:[^"\\]|\\.)*")\s*:/g,'<span class="jk">$1</span>:')
+    .replace(/:\s*("(?:[^"\\]|\\.)*")/g,': <span class="js">$1</span>')
+    .replace(/:\s*(null)/g,': <span class="jnull">null</span>')
+    .replace(/:\s*(\d+)/g,': <span class="jn">$1</span>');
+}
+
+function render() {
+  const list = document.getElementById('entry-list');
+  const entries = db[cur];
+  document.getElementById('count').textContent = entries.length + ' entr' + (entries.length === 1 ? 'y' : 'ies');
+
+  if (!entries.length) {
+    list.innerHTML = '<div class="empty">No entries yet — add your first PKG above.</div>';
+    document.getElementById('preview').innerHTML = '<span class="jnull">{ "DATA": {} }</span>';
+    return;
+  }
+
+  list.innerHTML = entries.map((e, i) => {
+    const sizeMB = e.size ? (e.size / 1048576).toFixed(0) + ' MB' : '';
+    const rTag = e.region ? `<span class="tag">${esc(e.region)}</span>` : '';
+    const vTag = e.version ? `<span class="tag tag-v">v${esc(e.version)}</span>` : '';
+    return `<div class="entry">
+      <span class="entry-n">${String(i+1).padStart(2,'0')}</span>
+      <div class="entry-body">
+        <div class="entry-name">${esc(e.name)}</div>
+        <div class="entry-url">${esc(e.url)}${sizeMB ? ' · ' + sizeMB : ''}</div>
+      </div>
+      <div class="tags">${rTag}${vTag}<button class="btn-x" onclick="removeEntry(${i})">✕</button></div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('preview').innerHTML = highlight(JSON.stringify(buildJSON(), null, 2));
+}
+
+function downloadJSON() {
+  const cat = CATS.find(c => c.key === cur);
+  const blob = new Blob([JSON.stringify(buildJSON(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = cat.file; a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+render();
+</script>
+</body>
+</html>
